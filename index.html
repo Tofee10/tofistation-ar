@@ -26,12 +26,22 @@
       min-height: 100vh;
       text-align: center;
     }
-    header { padding: 20px 15px 0; }
+    header { padding: 18px 15px 0; }
     h1 { font-size: 1.25rem; margin: 0; color: #e6b85c; }
-    p { font-size: 0.9rem; color: #cbbba0; margin: 6px 0 0; }
+    p { font-size: 0.9rem; color: #cbbba0; margin: 6px 0 10px; }
+    #audio-btn {
+      background: rgba(230, 184, 92, 0.15);
+      color: #e6b85c;
+      border: 1px solid #e6b85c;
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
     model-viewer {
       width: 100%;
-      height: 64vh;
+      height: 58vh;
       background-color: transparent;
     }
     #ar-button {
@@ -43,7 +53,7 @@
       border-radius: 30px;
       padding: 14px 28px;
       position: absolute;
-      bottom: 15px;
+      bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
@@ -70,10 +80,15 @@
   <header>
     <h1>✨ تذكار الجلسة الشتوية ✨</h1>
     <p>اضغط على الزر بالأسفل لإظهار البطاقة في الكاميرا</p>
+    <button id="audio-btn" onclick="toggleAudio()">🔊 تشغيل الصوتية</button>
   </header>
 
+  <audio id="bg-audio" loop>
+    <source src="audio.mp4" type="audio/mp4">
+  </audio>
+
   <model-viewer id="ar-card" ar ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate alt="بطاقة ترحيبية">
-    <button slot="ar-button" id="ar-button">📸 افتح التذكار بالكاميرا (AR)</button>
+    <button slot="ar-button" id="ar-button" onclick="playAudioOnce()">📸 افتح التذكار بالكاميرا (AR)</button>
   </model-viewer>
 
   <div>
@@ -82,6 +97,31 @@
     </a>
     <footer>تطوير وتنفيذ: توفيستيشن للخدمات الرقمية</footer>
   </div>
+
+  <script>
+    const audio = document.getElementById('bg-audio');
+    const audioBtn = document.getElementById('audio-btn');
+
+    function toggleAudio() {
+      if (audio.paused) {
+        audio.play();
+        audioBtn.textContent = '⏸️ إيقاف الصوتية';
+      } else {
+        audio.pause();
+        audioBtn.textContent = '🔊 تشغيل الصوتية';
+      }
+    }
+
+    function playAudioOnce() {
+      if (audio.paused) {
+        audio.play().then(() => {
+          audioBtn.textContent = '⏸️ إيقاف الصوتية';
+        }).catch(() => {});
+      }
+    }
+
+    document.body.addEventListener('click', playAudioOnce, { once: true });
+  </script>
 
   <script type="module">
     import * as THREE from 'three';
