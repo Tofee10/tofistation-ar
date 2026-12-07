@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تذكار الجلسة الشتوية | أفياء × توفيستيشن</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 15px;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #3b1318 0%, #140709 100%);
+      color: #f5e6c8;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+    }
+    .card-container {
+      width: 100%;
+      max-width: 720px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #d4af37;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      background-color: #2b0f12;
+    }
+    video {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 720px;
+    }
+    .btn {
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.95rem;
+      padding: 12px 24px;
+      border-radius: 30px;
+      transition: transform 0.2s ease;
+      cursor: pointer;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-download {
+      background: linear-gradient(135deg, #e6b85c, #b38222);
+      color: #140709;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    .btn-store {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5e6c8;
+      border: 1px solid #d4af37;
+    }
+    footer {
+      font-size: 0.8rem;
+      color: #a89279;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card-container">
+    <video autoplay loop muted playsinline controls>
+      <source src="bg.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="actions">
+    <a href="bg.mp4" download="تذكار-الجلسة-الشتوية.mp4" class="btn btn-download">
+      ⬇️ حفظ البطاقة في جوالك
+    </a>
+    <a href="https://tofistation.com" target="_blank" class="btn btn-store">
+      🛍️ زيارة متجر توفيستيشن
+    </a>
+  </div>
+
+  <footer>
+    تصميم وإهداء خاص لزوار جلسات أفياء الشتوية • تنفيذ توفيستيشن
+  </footer>
+
+</body>
+</html>
