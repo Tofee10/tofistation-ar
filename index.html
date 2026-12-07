@@ -3,94 +3,111 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تذكار الجلسة الشتوية | أفياء × توفيستيشن</title>
+  <title>تذكار الجلسة الشتوية AR | أفياء × توفيستيشن</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
-    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px 15px;
-      min-height: 100vh;
       background: radial-gradient(circle at top, #3b1318 0%, #140709 100%);
       color: #f5e6c8;
       font-family: system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      min-height: 100vh;
       text-align: center;
-      gap: 18px;
     }
-    .card-container {
+    header { padding: 20px 15px 0; }
+    h1 { font-size: 1.25rem; margin: 0; color: #e6b85c; }
+    p { font-size: 0.9rem; color: #cbbba0; margin: 6px 0 0; }
+    model-viewer {
       width: 100%;
-      max-width: 720px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid #d4af37;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
-      background-color: #2b0f12;
+      height: 64vh;
+      background-color: transparent;
     }
-    video {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      width: 100%;
-      max-width: 720px;
-    }
-    .btn {
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 0.95rem;
-      padding: 12px 24px;
-      border-radius: 30px;
-      transition: transform 0.2s ease;
-      cursor: pointer;
-    }
-    .btn:active {
-      transform: scale(0.97);
-    }
-    .btn-download {
+    #ar-button {
       background: linear-gradient(135deg, #e6b85c, #b38222);
       color: #140709;
-      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+      font-weight: bold;
+      font-size: 1rem;
+      border: 1px solid #fff3d1;
+      border-radius: 30px;
+      padding: 14px 28px;
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .btn-store {
+    .store-link {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 10px 22px;
       background: rgba(255, 255, 255, 0.08);
-      color: #f5e6c8;
       border: 1px solid #d4af37;
+      border-radius: 25px;
+      color: #f5e6c8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: bold;
     }
-    footer {
-      font-size: 0.8rem;
-      color: #a89279;
-      margin-top: 6px;
-    }
+    footer { padding: 0 12px 15px; font-size: 0.8rem; color: #a89279; }
   </style>
 </head>
 <body>
 
-  <div class="card-container">
-    <video autoplay loop muted playsinline controls>
-      <source src="bg.mp4" type="video/mp4">
-    </video>
+  <header>
+    <h1>✨ تذكار الجلسة الشتوية ✨</h1>
+    <p>اضغط على الزر بالأسفل لإظهار البطاقة في الكاميرا</p>
+  </header>
+
+  <model-viewer id="ar-card" ar ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate alt="بطاقة ترحيبية">
+    <button slot="ar-button" id="ar-button">📸 افتح التذكار بالكاميرا (AR)</button>
+  </model-viewer>
+
+  <div>
+    <a href="https://tofistation.aryaf.sa" target="_blank" class="store-link">
+      🛍️ اطلب تذكارك الخاص من متجر توفيستيشن
+    </a>
+    <footer>تطوير وتنفيذ: توفيستيشن للخدمات الرقمية</footer>
   </div>
 
-  <div class="actions">
-    <a href="bg.mp4" download="تذكار-الجلسة-الشتوية.mp4" class="btn btn-download">
-      ⬇️ حفظ البطاقة في جوالك
-    </a>
-    <a href="https://tofistation.com" target="_blank" class="btn btn-store">
-      🛍️ زيارة متجر توفيستيشن
-    </a>
-  </div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
-  <footer>
-    تصميم وإهداء خاص لزوار جلسات أفياء الشتوية • تنفيذ توفيستيشن
-  </footer>
+    const loader = new THREE.TextureLoader();
+    loader.load('card.png', (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const aspect = texture.image.width / texture.image.height;
+      const geometry = new THREE.PlaneGeometry(aspect * 1.5, 1.5);
+      const material = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        side: THREE.DoubleSide
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      const scene = new THREE.Scene();
+      scene.add(mesh);
+
+      const exporter = new GLTFExporter();
+      exporter.parse(scene, (gltf) => {
+        const blob = new Blob([gltf], { type: 'model/gltf-binary' });
+        document.getElementById('ar-card').src = URL.createObjectURL(blob);
+      }, (err) => console.error(err), { binary: true });
+    });
+  </script>
 
 </body>
 </html>
