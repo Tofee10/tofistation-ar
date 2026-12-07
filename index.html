@@ -30,12 +30,12 @@
     h1 { font-size: 1.25rem; margin: 0; color: #e6b85c; }
     p { font-size: 0.9rem; color: #cbbba0; margin: 6px 0 10px; }
     #audio-btn {
-      background: rgba(230, 184, 92, 0.15);
+      background: rgba(230, 184, 92, 0.2);
       color: #e6b85c;
       border: 1px solid #e6b85c;
       border-radius: 20px;
-      padding: 8px 18px;
-      font-size: 0.85rem;
+      padding: 10px 22px;
+      font-size: 0.9rem;
       font-weight: bold;
       cursor: pointer;
     }
@@ -80,15 +80,14 @@
   <header>
     <h1>✨ تذكار الجلسة الشتوية ✨</h1>
     <p>اضغط على الزر بالأسفل لإظهار البطاقة في الكاميرا</p>
-    <button id="audio-btn" onclick="toggleAudio()">🔊 تشغيل الصوتية</button>
+    <button id="audio-btn" type="button">🔊 تشغيل الصوتية</button>
   </header>
 
-  <audio id="bg-audio" loop>
-    <source src="audio.mp4" type="audio/mp4">
-  </audio>
+  <!-- مشغل فيديو مخفي لتشغيل ملفات mp4 الصوتية بكفاءة على الآيفون والأندرويد -->
+  <video id="bg-audio" src="audio.mp4" loop playsinline preload="auto" style="display:none;"></video>
 
   <model-viewer id="ar-card" ar ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate alt="بطاقة ترحيبية">
-    <button slot="ar-button" id="ar-button" onclick="playAudioOnce()">📸 افتح التذكار بالكاميرا (AR)</button>
+    <button slot="ar-button" id="ar-button">📸 افتح التذكار بالكاميرا (AR)</button>
   </model-viewer>
 
   <div>
@@ -101,26 +100,41 @@
   <script>
     const audio = document.getElementById('bg-audio');
     const audioBtn = document.getElementById('audio-btn');
+    let userPaused = false;
 
-    function toggleAudio() {
+    function startAudio() {
+      if (userPaused || !audio.paused) return;
+      audio.muted = false;
+      audio.volume = 1.0;
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          audioBtn.textContent = '⏸️ إيقاف الصوتية';
+        }).catch((err) => {
+          console.log('بانتظار لمسة المستخدم لتشغيل الصوت:', err);
+        });
+      }
+    }
+
+    audioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (audio.paused) {
-        audio.play();
-        audioBtn.textContent = '⏸️ إيقاف الصوتية';
+        userPaused = false;
+        startAudio();
       } else {
+        userPaused = true;
         audio.pause();
         audioBtn.textContent = '🔊 تشغيل الصوتية';
       }
-    }
+    });
 
-    function playAudioOnce() {
-      if (audio.paused) {
-        audio.play().then(() => {
-          audioBtn.textContent = '⏸️ إيقاف الصوتية';
-        }).catch(() => {});
-      }
-    }
+    document.getElementById('ar-button').addEventListener('click', () => {
+      userPaused = false;
+      startAudio();
+    });
 
-    document.body.addEventListener('click', playAudioOnce, { once: true });
+    document.addEventListener('touchstart', startAudio, { passive: true });
+    document.addEventListener('click', startAudio);
   </script>
 
   <script type="module">
