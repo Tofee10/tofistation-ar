@@ -25,68 +25,61 @@
       justify-content: space-between;
       min-height: 100vh;
       text-align: center;
+      overflow-x: hidden;
     }
-    header { padding: 18px 15px 0; }
-    h1 { font-size: 1.25rem; margin: 0; color: #e6b85c; }
-    p { font-size: 0.9rem; color: #cbbba0; margin: 6px 0 10px; }
+    header { padding: 20px 15px 0; }
+    h1 { font-size: 1.3rem; margin: 0; color: #e6b85c; }
+    p { font-size: 0.9rem; color: #cbbba0; margin: 6px 0 12px; }
     #audio-btn {
-      background: rgba(230, 184, 92, 0.2);
+      background: linear-gradient(135deg, rgba(230, 184, 92, 0.25), rgba(179, 130, 34, 0.15));
       color: #e6b85c;
       border: 1px solid #e6b85c;
-      border-radius: 20px;
-      padding: 10px 22px;
-      font-size: 0.9rem;
+      border-radius: 25px;
+      padding: 10px 24px;
+      font-size: 0.95rem;
       font-weight: bold;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
     model-viewer {
       width: 100%;
       height: 58vh;
       background-color: transparent;
-    }
-    #ar-button {
-      background: linear-gradient(135deg, #e6b85c, #b38222);
-      color: #140709;
-      font-weight: bold;
-      font-size: 1rem;
-      border: 1px solid #fff3d1;
-      border-radius: 30px;
-      padding: 14px 28px;
-      position: absolute;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-      cursor: pointer;
-      white-space: nowrap;
+      --poster-color: transparent;
     }
     .store-link {
       display: inline-block;
       margin-bottom: 10px;
-      padding: 10px 22px;
+      padding: 12px 24px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid #d4af37;
       border-radius: 25px;
       color: #f5e6c8;
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: bold;
     }
-    footer { padding: 0 12px 15px; font-size: 0.8rem; color: #a89279; }
+    footer { padding: 0 12px 16px; font-size: 0.8rem; color: #a89279; }
   </style>
 </head>
 <body>
 
   <header>
     <h1>✨ تذكار الجلسة الشتوية ✨</h1>
-    <p>اضغط على الزر بالأسفل لإظهار البطاقة في الكاميرا</p>
+    <p>حرّك البطاقة بإصبعك للتدوير أو التكبير والتصغير</p>
     <button id="audio-btn" type="button">🔊 تشغيل الصوتية</button>
   </header>
 
   <video id="bg-audio" src="audio.mp4" loop playsinline preload="auto" style="display:none;"></video>
 
-  <model-viewer id="ar-card" ar ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate alt="بطاقة ترحيبية">
-    <button slot="ar-button" id="ar-button">📸 افتح التذكار بالكاميرا</button>
+  <model-viewer 
+    id="interactive-card" 
+    camera-controls 
+    auto-rotate 
+    rotation-per-second="18deg"
+    camera-orbit="0deg 90deg auto"
+    touch-action="pan-y"
+    alt="بطاقة تذكارية تفاعلية">
   </model-viewer>
 
   <div>
@@ -109,9 +102,7 @@
       if (playPromise !== undefined) {
         playPromise.then(() => {
           audioBtn.textContent = '⏸️ إيقاف الصوتية';
-        }).catch((err) => {
-          console.log('بانتظار لمسة المستخدم لتشغيل الصوت:', err);
-        });
+        }).catch(() => {});
       }
     }
 
@@ -127,11 +118,6 @@
       }
     });
 
-    document.getElementById('ar-button').addEventListener('click', () => {
-      userPaused = false;
-      startAudio();
-    });
-
     document.addEventListener('touchstart', startAudio, { passive: true });
     document.addEventListener('click', startAudio);
   </script>
@@ -144,7 +130,7 @@
     loader.load('card.png', (texture) => {
       texture.colorSpace = THREE.SRGBColorSpace;
       const aspect = texture.image.width / texture.image.height;
-      const geometry = new THREE.PlaneGeometry(aspect * 1.5, 1.5);
+      const geometry = new THREE.PlaneGeometry(aspect * 1.4, 1.4);
       const material = new THREE.MeshBasicMaterial({
         map: texture,
         transparent: true,
@@ -157,7 +143,7 @@
       const exporter = new GLTFExporter();
       exporter.parse(scene, (gltf) => {
         const blob = new Blob([gltf], { type: 'model/gltf-binary' });
-        document.getElementById('ar-card').src = URL.createObjectURL(blob);
+        document.getElementById('interactive-card').src = URL.createObjectURL(blob);
       }, (err) => console.error(err), { binary: true });
     });
   </script>
